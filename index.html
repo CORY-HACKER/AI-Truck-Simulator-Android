@@ -1395,7 +1395,7 @@ html,body,#root{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
 #boot-error pre{white-space:pre-wrap;font-size:11px;color:#cbd5e1;margin:8px 0 0}
 
 </style>
-<script async src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="./firebase-peer-shim.js"></script>
 
 <style id="apk-mobile-readiness">
 html, body {
@@ -29289,6 +29289,7 @@ class CaboverRig3D {
     // articulated arms attach at the same shoulder anchors as the shirt.
     buildSeatedDriver() {
         const body = this.driverBody = new THREE.Group();
+        body.visible = false;
         this.cabBody.add(body);
         const head = this.driverHead = new THREE.Group();
         body.add(head);
@@ -33178,8 +33179,8 @@ try {
     var P = game.poseRef.current;
     if (!P || Math.hypot(P.worldX - tgt.pos.x, P.worldZ - tgt.pos.z) > 10) return;
     var h = tgt.ry;
-    P.worldX = tgt.pos.x + Math.sin(h) * 14;   /* Truck 2 parked 14 m behind Truck 1, same shoulder */
-    P.worldZ = tgt.pos.z + Math.cos(h) * 14;
+    P.worldX = tgt.pos.x + Math.sin(h) * 18;   /* Truck 2 parked 14 m behind Truck 1, same shoulder */
+    P.worldZ = tgt.pos.z + Math.cos(h) * 18;
     P.heading = h;
     P.vx = 0; P.vz = 0;
   }
@@ -33478,7 +33479,7 @@ try {
     if (!game || !game.cab) return;
     var mode = myMode(), connected = !!(conn && conn.open);
     // In a ride the local cab is the shared truck; the other truck is parked.
-    var remoteDriverHere = connected && mode === 'pass';
+    var remoteDriverHere = connected && mode === 'pass' && remMode === 'drive';
     var remotePassengerHere = connected && remMode === 'pass' && mode === 'drive';
     seatVisuals(game.cab, mode === 'drive' || remoteDriverHere,
       mode === 'pass' || remotePassengerHere, mode);
@@ -33509,7 +33510,7 @@ try {
       return;
     }
     if (!game) return;
-    if (now - lastSend >= 50) {        /* 20 updates per second */
+    if (now - lastSend >= 80) {        /* 12.5 updates per second over Firebase */
       lastSend = now;
       try { send(linkMode === 'riding' ? { t: 'rd' } : snapshot()); } catch (e) {}
     }
