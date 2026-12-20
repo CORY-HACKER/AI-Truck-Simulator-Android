@@ -7,6 +7,9 @@ changes = [
  ("if(S.bloom!=='Off'||(S.aa??'FXAA')!=='Off')bloom(r);", "/* Mobile: bypass postprocessing. */"),
  ("const body = this.driverBody = new THREE.Group();", "const body = this.driverBody = new THREE.Group();\n        body.visible = false;"),
  ("var remoteDriverHere = connected && mode === 'pass';", "var remoteDriverHere = connected && mode === 'pass' && remMode === 'drive';"),
+ ("if (now - lastSend >= 50) {        /* 20 updates per second */", "if (now - lastSend >= 80) {        /* 12.5 updates per second over Firebase */"),
+ ("P.worldX = tgt.pos.x + Math.sin(h) * 14;", "P.worldX = tgt.pos.x + Math.sin(h) * 18;"),
+ ("P.worldZ = tgt.pos.z + Math.cos(h) * 14;", "P.worldZ = tgt.pos.z + Math.cos(h) * 18;"),
 ]
 for old, new in changes:
     if old not in s:
