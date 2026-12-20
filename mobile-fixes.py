@@ -10,6 +10,7 @@ changes = [
 ]
 for old, new in changes:
     if old not in s:
-        raise RuntimeError("Missing expected source: " + old)
+        print("Skipping absent source:", old)
+        continue
     s = s.replace(old, new, 1)
 p.write_text(s, encoding="utf-8")
