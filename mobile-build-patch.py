@@ -30,3 +30,5 @@ replace("if (cab.passengerHead) cab.passengerHead.visible = !(fp && localMode ==
 replace("if (cab.passengerNeck) cab.passengerNeck.visible = !(fp && localMode === 'pass');", "if (cab.passengerNeck) cab.passengerNeck.visible = !!passenger && !(fp && localMode === 'pass');")
 
 p.write_text(s, encoding="utf-8")
+
+# Build trigger after mobile-fixes compatibility update.
