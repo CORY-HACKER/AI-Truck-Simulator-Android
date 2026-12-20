@@ -65,8 +65,8 @@
     this._seq = 0;
     this._seen = { state: 0, control: 0, signal: 0 };
     this._bindings = [];
-    this._remoteRef = peer._playersRef.child(remoteUid);
-    this._localRef = peer._myRef;
+    this._remoteRef = peer._playersRef && remoteUid ? peer._playersRef.child(remoteUid) : null;
+    this._localRef = peer._myRef || null;
   }
   DataConnection.prototype = Object.create(Emitter.prototype);
   DataConnection.prototype.constructor = DataConnection;
@@ -204,7 +204,7 @@
           self._ownsRoom = true;
           self._guestHandler = function (playerSnap) {
             if (!playerSnap || playerSnap.key === self._myUid) return;
-            var active = self._connections.some(function (c) { return c.open && !c._closed; });
+            var active = self._connections.some(function (c) { return !c._closed; });
             if (active) {
               self._playersRef.child(playerSnap.key).child('status').set('room-full');
               return;
