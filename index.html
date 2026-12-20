@@ -1395,7 +1395,7 @@ html,body,#root{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
 #boot-error pre{white-space:pre-wrap;font-size:11px;color:#cbd5e1;margin:8px 0 0}
 
 </style>
-<script async src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="./firebase-peer-shim.js"></script>
 
 <style id="apk-mobile-readiness">
 html, body {
@@ -29289,6 +29289,8 @@ class CaboverRig3D {
     // articulated arms attach at the same shoulder anchors as the shirt.
     buildSeatedDriver() {
         const body = this.driverBody = new THREE.Group();
+        body.visible = false;
+        body.visible = false;
         this.cabBody.add(body);
         const head = this.driverHead = new THREE.Group();
         body.add(head);
@@ -32800,19 +32802,38 @@ try {
     if (c.open) onOpen();
   }
 
+  function clearMpStartButton() {
+    var b = document.getElementById('mp-start-game');
+    if (b && b.parentNode) b.parentNode.removeChild(b);
+  }
+  function startMpGame() {
+    clearMpStartButton();
+    if (!onStart) { closeUI(); return; }
+    var f = onStart; onStart = null;
+    closeUI();
+    setTimeout(function () { try { f(); } catch (e) {} }, 150);
+  }
   function connected() {
     setBusy(false);
     firstState = true;
     lastRecv = performance.now();
     toast('Player connected');
     closeUI();
-    if (onStart) {
-      var f = onStart; onStart = null;
-      setTimeout(function () { try { f(); } catch (e) {} }, 150);
+    if (role === 'host' && onStart) {
+      clearMpStartButton();
+      var b = document.createElement('button');
+      b.id = 'mp-start-game';
+      b.textContent = 'START GAME';
+      b.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:14000;min-height:52px;padding:0 30px;border:2px solid #ffd78f;border-radius:12px;background:linear-gradient(#f3c96e,#a86a12);color:#1d1306;font:900 16px system-ui,sans-serif;letter-spacing:1px;box-shadow:0 6px 24px #000a';
+      b.onclick = function () { send({ t: 'start' }); startMpGame(); };
+      document.body.appendChild(b);
+    } else if (role === 'guest') {
+      toast('Connected. Waiting for the host to start.');
     }
   }
 
   function lost(msg) {
+    clearMpStartButton();
     conn = null;
     dropRemote();
     toast(msg);
@@ -32820,6 +32841,7 @@ try {
   }
 
   function disconnect() {
+    clearMpStartButton();
     destroyPeer();
     dropRemote();
     role = ''; code = '';
@@ -33088,6 +33110,7 @@ try {
     lastRecv = performance.now();
     switch (d.t) {
       case 'hi': remoteName = String(d.n || '').slice(0, 14); return;
+      case 'start': startMpGame(); return;
       case 's': onSnapshot(d); return;
       case 'c':
         if (linkMode === 'controlled') { ctl = { T: d.T || {}, tb: d.tb | 0, P: d.P || {}, I: d.I || {}, fresh: true }; }
@@ -33178,8 +33201,8 @@ try {
     var P = game.poseRef.current;
     if (!P || Math.hypot(P.worldX - tgt.pos.x, P.worldZ - tgt.pos.z) > 10) return;
     var h = tgt.ry;
-    P.worldX = tgt.pos.x + Math.sin(h) * 14;   /* Truck 2 parked 14 m behind Truck 1, same shoulder */
-    P.worldZ = tgt.pos.z + Math.cos(h) * 14;
+    P.worldX = tgt.pos.x + Math.sin(h) * 18;   /* Truck 2 parked 14 m behind Truck 1, same shoulder */
+    P.worldZ = tgt.pos.z + Math.cos(h) * 18;
     P.heading = h;
     P.vx = 0; P.vz = 0;
   }
@@ -33478,7 +33501,7 @@ try {
     if (!game || !game.cab) return;
     var mode = myMode(), connected = !!(conn && conn.open);
     // In a ride the local cab is the shared truck; the other truck is parked.
-    var remoteDriverHere = connected && mode === 'pass';
+    var remoteDriverHere = connected && mode === 'pass' && remMode === 'drive';
     var remotePassengerHere = connected && remMode === 'pass' && mode === 'drive';
     seatVisuals(game.cab, mode === 'drive' || remoteDriverHere,
       mode === 'pass' || remotePassengerHere, mode);
@@ -33509,7 +33532,7 @@ try {
       return;
     }
     if (!game) return;
-    if (now - lastSend >= 50) {        /* 20 updates per second */
+    if (now - lastSend >= 80) {        /* 12.5 updates per second over Firebase */
       lastSend = now;
       try { send(linkMode === 'riding' ? { t: 'rd' } : snapshot()); } catch (e) {}
     }

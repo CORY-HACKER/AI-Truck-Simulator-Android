@@ -4,8 +4,12 @@ on:
     paths:
       - 'index.html'
       - 'mobile-build-patch.py'
+      - 'mobile-fixes.py'
+      - 'firebase-peer-shim.js'
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,7 +33,18 @@ jobs:
           mkdir -p app/src/main/assets app/src/main/java/com/truck/simulator
           python3 mobile-fixes.py
           python3 mobile-build-patch.py
+          node --check firebase-peer-shim.js
+          if [ "$GITHUB_REF" = "refs/heads/firebase-two-player-multiplayer" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add index.html
+            if ! git diff --cached --quiet; then
+              git commit -m "Apply Firebase multiplayer loader [skip ci]"
+              git push
+            fi
+          fi
           cp index.html app/src/main/assets/index.html
+          cp firebase-peer-shim.js app/src/main/assets/firebase-peer-shim.js
           cat > settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
