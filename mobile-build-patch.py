@@ -14,4 +14,14 @@ replace("var doorRadius = 2.6 * ((game.cab && game.cab.size) || 1.35);", "var do
 replace("r.shadowMap.enabled=S.graphics==='High';", "r.shadowMap.enabled=false;")
 replace("seatVisuals(remote.rig, occupied && remMode === 'drive', false, null);", "seatVisuals(remote.rig, occupied && remMode === 'drive', occupied && remMode === 'pass', null);")
 replace("if (cab.driverHead) cab.driverHead.visible = !(fp && localMode === 'drive');", "if (cab.driverHead) cab.driverHead.visible = !!driver && !(fp && localMode === 'drive');")
+
+# Mobile dashboard: limit expensive canvas redraws and GPU texture uploads to 20 Hz.
+replace("if (this.dashTimer >= 0.040) {", "if (this.dashTimer >= 0.050) {")
+# Both local and remote door prompts use the same reach.
+replace("var doorRadius = 2.6 * ((game.cab && game.cab.size) || 1.35);", "var doorRadius = 3.5;")
+# Keep empty-seat upper body parts hidden even when the camera changes.
+replace("cab.driverUpper[i].visible = !(fp && localMode === 'drive' && i === cab.driverUpper.length - 1);", "cab.driverUpper[i].visible = !!driver && !(fp && localMode === 'drive' && i === cab.driverUpper.length - 1);")
+replace("if (cab.passengerHead) cab.passengerHead.visible = !(fp && localMode === 'pass');", "if (cab.passengerHead) cab.passengerHead.visible = !!passenger && !(fp && localMode === 'pass');")
+replace("if (cab.passengerNeck) cab.passengerNeck.visible = !(fp && localMode === 'pass');", "if (cab.passengerNeck) cab.passengerNeck.visible = !!passenger && !(fp && localMode === 'pass');")
+
 p.write_text(s, encoding="utf-8")
