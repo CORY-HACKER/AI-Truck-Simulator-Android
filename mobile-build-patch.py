@@ -8,7 +8,8 @@ if "r.shadowMap.enabled = false;" in s and "seatVisuals(remote.rig, occupied && 
 def replace(old, new):
     global s
     if old not in s:
-        raise RuntimeError("Missing patch anchor: " + old)
+        print("Skipping already changed or absent anchor:", old)
+        return
     s = s.replace(old, new, 1)
 replace("renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));", "renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));")
 replace("if(S.bloom!=='Off'||(S.aa??'FXAA')!=='Off')bloom(r);", "/* Mobile: no bloom or postprocessing AA. */")
