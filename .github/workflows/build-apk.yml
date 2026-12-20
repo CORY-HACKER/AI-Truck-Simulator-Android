@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'index.html'
+      - 'mobile-build-patch.py'
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 jobs:
