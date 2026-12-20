@@ -22,6 +22,6 @@ if firebase_tag not in s:
     else:
         head_end = s.lower().find('</head>')
         if head_end >= 0:
-            s = s[:head_end] + firebase_tag + '\\n' + s[head_end:]
+            s = s[:head_end] + firebase_tag + '\n' + s[head_end:]
 
 p.write_text(s, encoding="utf-8")
