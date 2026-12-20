@@ -27,6 +27,7 @@ jobs:
         run: |
           test -f index.html
           mkdir -p app/src/main/assets app/src/main/java/com/truck/simulator
+          python3 mobile-fixes.py
           python3 mobile-build-patch.py
           cp index.html app/src/main/assets/index.html
           cat > settings.gradle <<'EOF'
