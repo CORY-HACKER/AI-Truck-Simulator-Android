@@ -1,6 +1,10 @@
 from pathlib import Path
 p = Path("index.html")
 s = p.read_text(encoding="utf-8")
+# Skip legacy patch when uploaded HTML is already optimized.
+if "r.shadowMap.enabled = false;" in s and "seatVisuals(remote.rig, occupied && remMode === 'drive', occupied && remMode === 'pass', null);" in s:
+    print("Mobile HTML already patched; keeping uploaded source")
+    raise SystemExit(0)
 def replace(old, new):
     global s
     if old not in s:
