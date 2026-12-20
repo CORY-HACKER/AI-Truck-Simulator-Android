@@ -13,4 +13,15 @@ for old, new in changes:
         print("Skipping absent source:", old)
         continue
     s = s.replace(old, new, 1)
+# Load the Firebase-backed PeerJS-compatible transport before the multiplayer lobby script.
+peer_tag = '<script async src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>'
+firebase_tag = '<script src="./firebase-peer-shim.js"></script>'
+if firebase_tag not in s:
+    if peer_tag in s:
+        s = s.replace(peer_tag, firebase_tag, 1)
+    else:
+        head_end = s.lower().find('</head>')
+        if head_end >= 0:
+            s = s[:head_end] + firebase_tag + '\\n' + s[head_end:]
+
 p.write_text(s, encoding="utf-8")
